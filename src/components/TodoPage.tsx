@@ -144,8 +144,9 @@ setTitle("")
 
   {/* Header */}
   <h1 className="font-extrabold text-3xl md:text-4xl text-white text-center mb-2">
-    My Todo List
+    Todos
   </h1>
+
 
   <p className="text-center text-white mb-4 text-sm md:text-base">
     {user && `Welcome ${user.name}`}
