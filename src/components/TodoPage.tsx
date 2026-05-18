@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { MdDelete, MdModeEdit } from "react-icons/md"
 import { PiCheckFatFill } from "react-icons/pi"
 import EditComponent from './EditComponent'
+ import toast from "react-hot-toast"
+
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL 
 
@@ -57,7 +59,8 @@ function TodoPage({ user }: Props) {
 const newTodo = res.data
 setTodos((prev) => [newTodo, ...prev])
 setTitle("")
-   
+  
+ toast.success("Todo added successfully")
     } catch (error: any) {
       console.log(error.response?.data || error.message)
     } finally {
@@ -129,13 +132,11 @@ setTitle("")
                    })
                    setTodos((prev) => prev.filter((t) => t.id !== id))
                    setLoadingDeleteId(null)
-
+          toast.success(res.data.message)
        } catch (error) {
         console.log(error)
        }
 
-
-   
  }
 
  return (

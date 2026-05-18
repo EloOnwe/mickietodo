@@ -11,6 +11,7 @@ const SignUp = () => {
    const [name, setName] = useState("")
    const [email, setEmail] = useState("")
    const [password, setPassword] = useState("")
+    const [loading, setLoading] = useState(false)
 
    type Data = {
     name: string;
@@ -29,14 +30,17 @@ const SignUp = () => {
         }
 
          try{
+            setLoading(true)
          const response = await axios.post(`${backendUrl}/api/createuser`, value)
            toast.success(response.data.message)
            navigate("/login")
            setName("")
            setEmail("")
            setPassword("")
+           setLoading(false)
          } catch(error){
            console.log(error)
+           setLoading(false)
          }       
      }
   return (
@@ -93,7 +97,13 @@ const SignUp = () => {
             </label>
           </div>
              <div className="flex justify-center">
-                <button type="submit" className="bg-blue-500 text-center text-white w-[50%] py-2 rounded-sm text-xl font-bold cursor-pointer">Submit</button>
+              <button
+              type="submit"
+              disabled={loading}
+              className="bg-blue-500 text-white w-[50%] py-2 rounded-sm text-xl font-bold cursor-pointer disabled:opacity-50"
+            >
+              {loading ? "Signing up..." : "Sign Up"}
+            </button>
              </div>
         </form>
          <p className="text-center">Have an account: <Link to="/login" className="text-red-300 font-bold">Login</Link></p>
