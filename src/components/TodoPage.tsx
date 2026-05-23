@@ -105,7 +105,7 @@ setTitle("")
 
      const handleCheck = async(id:number, current: boolean) =>{
             setLoadingCheckId(id)
-            const res = await axios.put(`${backendUrl}/api/usertodos/updatecompleted/${id}`,
+             await axios.put(`${backendUrl}/api/usertodos/updatecompleted/${id}`,
                     { completed: !current},
                    {
                      headers: {
