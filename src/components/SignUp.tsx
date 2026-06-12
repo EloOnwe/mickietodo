@@ -31,7 +31,8 @@ const SignUp = () => {
 
          try{
             setLoading(true)
-         const response = await axios.post(`${backendUrl}/api/createuser`, value)
+         const response = await axios.post(`${backendUrl}/api/users/register`, value)
+         console.log(response)
            toast.success(response.data.message)
            navigate("/login")
            setName("")

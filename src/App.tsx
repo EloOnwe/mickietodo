@@ -1,73 +1,96 @@
-import Login from './components/Login'
-import SignUp from './components/SignUp'
-import TodoPage from './components/TodoPage'
-import { Routes, Route , useNavigate} from "react-router-dom"
-import { Toaster } from "react-hot-toast"
-import { useEffect, useState } from 'react'
-import { jwtDecode } from "jwt-decode"
+import Login from "./components/Login";
+import SignUp from "./components/SignUp";
+import TodoPage from "./components/TodoPage";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import { useEffect, useState } from "react";
+import { jwtDecode } from "jwt-decode";
 
 type User = {
-  id: number
-  name: string
-  email: string
-}
+  id: string;
+  name: string;
+  email: string;
+} | null;
 
- type JwtPayload = {
-  exp: number
-}
+type JwtPayload = {
+  exp: number;
+};
 
- const isTokenExpired = (token: string): boolean => {
+export const isTokenExpired = (token: string): boolean => {
   try {
-    const decoded = jwtDecode<JwtPayload>(token)
+    const decoded = jwtDecode<JwtPayload>(token);
 
-    if (!decoded.exp) return true
+    if (!decoded.exp) return true;
 
-    const currentTime = Date.now() / 1000 // convert to seconds
-
-    return decoded.exp < currentTime
-  } catch (error) {
-    return true // invalid token
+    return decoded.exp * 1000 < Date.now();
+  } catch {
+    return true;
   }
-}
+};
 
-const App = () => {
-  const navigate = useNavigate()
-  const [user, setUser] = useState<User | null>(null)
+function App() {
+  const [user, setUser] = useState<User>(() => {
+    const storedUser = localStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
+
   useEffect(() => {
-    const loggedUser = localStorage.getItem("user")
-    if (loggedUser) {
-      setUser(JSON.parse(loggedUser) as User)
+    const token = localStorage.getItem("token");
+
+    if (!token || isTokenExpired(token)) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      setUser(null);
     }
-   },[])
-
-
-  
-
-
-   useEffect(() => {
-  const token = localStorage.getItem("token")
-
-  if (!token || isTokenExpired(token)) {
-    navigate("/login")
-  }
-}, [])
-
+  }, []);
 
   return (
     <>
       <Toaster />
 
       <Routes>
-        {/* ✅ Pass user */}
-        <Route path='/' element={<TodoPage user={user} />} />
+        <Route
+          path="/"
+          element={
+            user ? (
+              <TodoPage user={user} />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
 
-        {/* ✅ Pass setUser */}
-        <Route path='/login' element={<Login setUser={setUser}   />} />
+        <Route
+          path="/login"
+          element={
+            user ? (
+              <Navigate to="/" replace />
+            ) : (
+              <Login setUser={setUser} />
+            )
+          }
+        />
 
-        <Route path='/signup' element={<SignUp />} />
+        <Route
+          path="/signup"
+          element={
+            user ? (
+              <Navigate to="/" replace />
+            ) : (
+              <SignUp />
+            )
+          }
+        />
+
+        <Route
+          path="*"
+          element={
+            <Navigate to={user ? "/" : "/login"} replace />
+          }
+        />
       </Routes>
     </>
-  )
+  );
 }
 
-export default App
+export default App;

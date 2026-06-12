@@ -10,11 +10,11 @@ const backendUrl = import.meta.env.VITE_BACKEND_URL
 
 type Props = {
   user: {
-    id: number
+    id: string
     name: string
     email: string
   } | null
-  titleId: number | null
+  titleId: string | null
    setShowEdit: Dispatch<SetStateAction<boolean>>
    setTodos: Dispatch<SetStateAction<Todo[]>> 
 }
@@ -33,7 +33,7 @@ const EditComponent = ({ user, titleId , setShowEdit, setTodos}: Props) => {
     try {
       setLoadingF(true)
       const response = await axios.get(
-        `${backendUrl}/api/todo/${titleId}`,
+        `${backendUrl}/api/todos/single/${titleId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -41,9 +41,8 @@ const EditComponent = ({ user, titleId , setShowEdit, setTodos}: Props) => {
         }
       )
 
-      // safer access
-      const data = response.data
-      setTodo(data.title || data[0]?.title || "")
+       const resData = response.data.todo 
+       setTodo(resData.title || "")
      setLoadingF(false)
     } catch (error: any) {
       console.log(error.response?.data || error.message)
@@ -64,8 +63,8 @@ const EditComponent = ({ user, titleId , setShowEdit, setTodos}: Props) => {
     try {
       setLoading(true)
 
-      const res = await axios.put(
-        `${backendUrl}/api/usertodos/update/${titleId}`,
+      await axios.put(
+        `${backendUrl}/api/todos/single/${titleId}`,
         { title: todo },
         {
           headers: {
@@ -81,7 +80,7 @@ const EditComponent = ({ user, titleId , setShowEdit, setTodos}: Props) => {
       )
     )
 
-        toast.success(res.data.message)
+        toast.success("Todo updated successfully")
        setShowEdit(false)
   
 

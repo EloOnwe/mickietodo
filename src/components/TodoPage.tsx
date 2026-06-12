@@ -4,19 +4,19 @@ import { MdDelete, MdModeEdit } from "react-icons/md"
 import { PiCheckFatFill } from "react-icons/pi"
 import EditComponent from './EditComponent'
  import toast from "react-hot-toast"
-
+  
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL 
 
 export type Todo = {
-  id: number
+  id: string
   title: string
   completed: boolean
 }
 
 type Props = {
   user: {
-    id: number
+    id: string
     name: string
     email: string
   } | null
@@ -24,13 +24,14 @@ type Props = {
 
 function TodoPage({ user }: Props) {
   const [title, setTitle] = useState("")
-  const [titleId, setTitleId] = useState<number | null>(null)
-  const [loadingCheckId, setLoadingCheckId] = useState<number | null>(null)
-  const [loadingDeleteId, setLoadingDeleteId] = useState<number | null>(null)
+  const [titleId, setTitleId] = useState<string | null>(null)
+  const [loadingCheckId, setLoadingCheckId] = useState<string | null>(null)
+  const [loadingDeleteId, setLoadingDeleteId] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
    const [showEdit, setShowEdit] = useState(false)
   const [todos, setTodos] = useState<Todo[]>([])
 
+ 
   const token = localStorage.getItem("token")
 
   const handleSetTodo = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -47,8 +48,8 @@ function TodoPage({ user }: Props) {
       setLoading(true)
 
      const res = await axios.post(
-  `${backendUrl}/api/todo`,
-  { title },
+  `${backendUrl}/api/todos`,
+  { title, user_id: user?.id },
   {
     headers: {
       Authorization: `Bearer ${token}`
@@ -56,8 +57,8 @@ function TodoPage({ user }: Props) {
   }
 )
 
-const newTodo = res.data
-setTodos((prev) => [newTodo, ...prev])
+const newTodo = res.data.todo
+ setTodos((prev) => [newTodo, ...prev])
 setTitle("")
   
  toast.success("Todo added successfully")
@@ -74,7 +75,7 @@ setTitle("")
 
     try {
       const response = await axios.get(
-        `${backendUrl}/api/usertodos/${user.id}`,
+        `${backendUrl}/api/todos/${user.id}`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -98,34 +99,43 @@ setTitle("")
     }
   }, [user])
 
-  const handleEdit = (id: number)=>{
+  const handleEdit = (id: string)=>{
      setShowEdit(true)
       setTitleId(id)
      }
+const handleCheck = async (id: string, ) => {
+  try {
+    setLoadingCheckId(id);
 
-     const handleCheck = async(id:number, current: boolean) =>{
-            setLoadingCheckId(id)
-             await axios.put(`${backendUrl}/api/usertodos/updatecompleted/${id}`,
-                    { completed: !current},
-                   {
-                     headers: {
-                       Authorization: `Bearer ${token}`
-                     }
-                   }
-                 )
-
-             setTodos((prev) =>
-      prev.map((t) =>
-        t.id === id ? { ...t, completed: !current } : t
-      )
-    )
-            setLoadingCheckId(null)
+     await axios.patch(
+      `${backendUrl}/api/todos/single/${id}/completed`,
+      {}, // empty request body
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
+    );
 
- const handleDelete = async(id: number)=>{
-       try {
+      setTodos((prevTodos) =>
+      prevTodos.map((todo) =>
+        todo.id === id
+          ? { ...todo, completed: !todo.completed }
+          : todo
+      )
+    );
+
+      setLoadingCheckId(null);
+  } catch (error) {
+    console.log(error);
+    setLoadingCheckId(null);
+  }
+};
+
+ const handleDelete = async(id: string)=>{
+        try {
         setLoadingDeleteId(id)
-        const res = await axios.delete(`${backendUrl}/api/usertodos/delete/${id}`,{
+        const res = await axios.delete(`${backendUrl}/api/todos/single/${id}`,{
                      headers: {
                        Authorization: `Bearer ${token}`
                      }
@@ -138,6 +148,9 @@ setTitle("")
        }
 
  }
+
+
+ 
 
  return (
 <div className="bg-blue-500 min-h-screen pt-4 pb-8 relative">
@@ -183,7 +196,7 @@ setTitle("")
   {todos.length > 0 ? (
     todos.map((t, index) => (
       <div
-        key={t.id}
+        key={t?.id}
         className="bg-white rounded-lg shadow p-3 w-full"
       >
         {/* Top row */}
@@ -198,7 +211,7 @@ setTitle("")
               <span className="text-gray-400">...</span>
             ) : (
               <PiCheckFatFill
-                onClick={() => handleCheck(t.id, t.completed)}
+                onClick={() => handleCheck(t.id)}
                 className={`cursor-pointer ${
                   t.completed
                     ? "text-red-600"
@@ -284,7 +297,7 @@ setTitle("")
                 {
                   loadingCheckId === t.id ? <span>....</span> : <PiCheckFatFill
                   onClick={() =>
-                    handleCheck(t.id, t.completed)
+                    handleCheck(t.id)
                   }
                   className={`cursor-pointer ${t.completed ? "text-red-600" : ""}`}
                 />
